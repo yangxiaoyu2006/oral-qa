@@ -65,6 +65,9 @@ html, body, [class*="css"] {
 }
 .stApp {background: #f7fbfc;}
 #MainMenu, footer, header {visibility: hidden;}
+[data-testid="stToolbar"], [data-testid="stAppDeployButton"],
+[data-testid="stStatusWidget"], [data-testid="stDecoration"],
+[data-testid="stHeaderActionElements"] {display: none !important;}
 .block-container {max-width: 820px; padding-top: 1.6rem; padding-bottom: 2rem;}
 
 /* 顶部标题：去掉副标题与标签，只留一行 */
@@ -344,9 +347,3 @@ for col, ex in zip(cols, EXAMPLES):
     if col.button(ex, use_container_width=True, key=f"ex_{ex}"):
         st.session_state.pending_q = ex
         st.rerun()
-
-st.markdown(
-    f'<div class="foot">{SAFETY["disclaimer"]}<br>'
-    "语料来自国家卫健委、中华口腔医学会及各地三甲口腔医院公开科普资料</div>",
-    unsafe_allow_html=True,
-)

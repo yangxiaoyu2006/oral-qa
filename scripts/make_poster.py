@@ -110,7 +110,7 @@ if MASCOT.exists():
 
 # 二维码卡片
 card_x0, card_x1 = 168, W - 168
-card_y0, card_y1 = 1150, 1600
+card_y0, card_y1 = 1150, 1640
 shadow = Image.new("RGBA", (W, H), (0, 0, 0, 0))
 ImageDraw.Draw(shadow).rounded_rectangle(
     (card_x0 + 6, card_y0 + 14, card_x1 + 6, card_y1 + 14), radius=44, fill=(6, 60, 70, 70))
@@ -125,27 +125,23 @@ head = "手机扫码，直接开口问"
 tw = draw.textlength(head, font=f_card)
 draw.text(((W - tw) / 2, card_y0 + 38), head, font=f_card, fill=INK)
 
-# 二维码
-qr = qrcode.QRCode(border=1, box_size=10, error_correction=qrcode.constants.ERROR_CORRECT_H)
+# 二维码：四周留足 4 个模块白边，按整数倍放大保证每个模块边缘锐利（不插值，避免糊边扫不出）
+qr = qrcode.QRCode(border=4, box_size=1, error_correction=qrcode.constants.ERROR_CORRECT_H)
 qr.add_data(URL)
 qr.make(fit=True)
+_modules = qr.modules_count + 8
+_box = max(5, 300 // _modules)
+qsize = _modules * _box
 qimg = qr.make_image(fill_color="#0F4D59", back_color="white").convert("RGB")
-qsize = 300
-qimg = qimg.resize((qsize, qsize), Image.LANCZOS)
-qy = card_y0 + 108
+qimg = qimg.resize((qsize, qsize), Image.NEAREST)
+qy = card_y0 + 104
 canvas.alpha_composite(qimg.convert("RGBA"), (int((W - qsize) / 2), qy))
 draw = ImageDraw.Draw(canvas)
 
 f_tip = font(F_REG, 27)
 tip = "微信扫一扫 / 相机扫码"
 tw = draw.textlength(tip, font=f_tip)
-draw.text(((W - tw) / 2, qy + qsize + 22), tip, font=f_tip, fill=GREY)
-
-# 页脚
-f_foot = font(F_REG, 25)
-foot = "仅作科普，不替代就诊　|　资料来自卫健委与三甲口腔医院公开科普"
-tw = draw.textlength(foot, font=f_foot)
-draw.text(((W - tw) / 2, 1645), foot, font=f_foot, fill=(105, 138, 148, 235))
+draw.text(((W - tw) / 2, qy + qsize + 16), tip, font=f_tip, fill=GREY)
 
 canvas.convert("RGB").save(OUT, quality=95)
 print("saved", OUT, OUT.stat().st_size)
