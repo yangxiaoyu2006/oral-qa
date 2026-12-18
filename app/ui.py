@@ -65,9 +65,20 @@ html, body, [class*="css"] {
 }
 .stApp {background: #f7fbfc;}
 #MainMenu, footer, header {visibility: hidden;}
-[data-testid="stToolbar"], [data-testid="stAppDeployButton"],
-[data-testid="stStatusWidget"], [data-testid="stDecoration"],
-[data-testid="stHeaderActionElements"] {display: none !important;}
+/* 隐藏 Streamlit 云端自带的右下角悬浮按钮（Manage app / 菜单 / 运行状态） */
+[data-testid="stToolbar"],
+[data-testid="stToolbarActions"],
+[data-testid="stAppDeployButton"],
+[data-testid="stMainMenu"],
+[data-testid="stStatusWidget"],
+[data-testid="stDecoration"],
+[data-testid="stHeaderActionElements"],
+.stAppDeployButton,
+.stDeployButton,
+#stDecoration {
+  display: none !important; visibility: hidden !important;
+  width: 0 !important; height: 0 !important; opacity: 0 !important;
+}
 .block-container {max-width: 820px; padding-top: 1.6rem; padding-bottom: 2rem;}
 
 /* 顶部标题：去掉副标题与标签，只留一行 */
