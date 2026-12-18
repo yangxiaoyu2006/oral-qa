@@ -1,0 +1,57 @@
+# 基于国产 RAG 的口腔健康科普智能问答系统 —— 全局配置
+# 修改后无需改代码，各模块统一从此处读取
+
+paths:
+  root: D:/毕业设计
+  knowledge_dir: D:/毕业设计/knowledge      # 原始语料（PDF/Word/Markdown，自动递归解析）
+  data_dir: D:/毕业设计/data                # 分块结果、机构表、测试集
+  model_dir: D:/毕业设计/models              # 本地向量化模型
+  logs_dir: D:/毕业设计/logs
+
+milvus:
+  uri: D:/毕业设计/data/milvus_lite.db      # Milvus Lite 本地文件
+  collection: oral_qa
+  metric: COSINE                            # COSINE / IP / L2
+  index_type: HNSW                          # HNSW / IVF_FLAT
+  hnsw_m: 16
+  hnsw_ef: 200
+  top_k: 5                                  # 默认召回条数（对应任务书 Top-5）
+  score_threshold: 0.45                     # 低于该相似度即拒答
+
+embedding:
+  provider: dashscope                       # dashscope（调用百炼接口） / local（本地 BGE）
+  model_name: text-embedding-v3             # 百炼中文向量模型，维度 1024
+  dimension: 1024
+  device: cpu
+  batch_size: 10                            # 百炼接口单次条数上限较小，取 10
+  max_length: 512
+  normalize: true
+  local_model: BAAI/bge-small-zh-v1.5       # provider=local 时使用
+
+chunking:
+  chunk_size: 400                           # 单块 300～500 字，取中值
+  chunk_overlap: 60                         # 相邻块重叠 50～80 字，取中值
+  min_chunk_len: 40
+
+llm:
+  provider: bailian                         # 本机只配置了阿里云百炼
+  base_url: https://dashscope.aliyuncs.com/compatible-mode/v1
+  model: qwen-plus                          # 可换 qwen-max / qwen-turbo
+  temperature: 0.2                          # 低温度，抑制发散
+  max_tokens: 420                           # 限制篇幅，配合提示词控制回答长度
+  timeout: 60
+
+retrieval:
+  use_bm25: true                            # 向量 + 关键词混合召回
+  fusion: rrf                               # reciprocal rank fusion
+  rrf_k: 60
+
+safety:
+  require_citation: true                    # 回答必须带来源
+  refuse_when_empty: true                   # 检索为空直接拒答
+  disclaimer: 本系统仅提供口腔健康科普信息，不能替代口腔科医师的诊断与治疗。
+
+org_recommend:
+  file: D:/毕业设计/data/organizations.csv  # 机构信息子库
+  top_n: 5                                  # 返回 3～5 家
+  disclaimer: 信息来自公开资料，仅供参考，就诊前请以机构官方渠道核实，本系统不作商业推广。

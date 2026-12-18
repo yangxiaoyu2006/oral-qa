@@ -1,0 +1,21 @@
+[theme]
+primaryColor = "#0F6B7A"
+backgroundColor = "#FFFFFF"
+secondaryBackgroundColor = "#F3F8FA"
+textColor = "#1F3B45"
+font = "sans serif"
+
+[server]
+# 允许同一 Wi-Fi 下的手机通过局域网地址访问
+address = "0.0.0.0"
+port = 8501
+headless = true
+enableCORS = false
+enableXsrfProtection = false
+
+[browser]
+gatherUsageStats = false
+
+[client]
+toolbarMode = "minimal"
+showErrorDetails = false

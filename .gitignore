@@ -1,0 +1,25 @@
+# ===== 密钥：绝对不能提交 =====
+.env
+.env.local
+.streamlit/secrets.toml
+
+# ===== 本地索引与原始大文件（云端用 data/vectors.npy 走内存检索）=====
+data/milvus_lite.db
+data/milvus_smoke.db
+data/raw_organizations.pdf
+
+# ===== 运行时产物 =====
+logs/
+__pycache__/
+*.py[cod]
+*.log
+
+# ===== 本地工具（cpolar 等，43 MB，与代码无关）=====
+tools/
+
+# ===== 编辑器与系统 =====
+.idea/
+毕业设计.iml
+.vscode/
+.DS_Store
+Thumbs.db
