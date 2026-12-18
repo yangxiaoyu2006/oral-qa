@@ -51,3 +51,40 @@ D:\毕业设计
 - 分块 300～500 字、重叠 50～80 字；Top-5 召回；相似度低于 0.45 直接拒答；
 - 提示词限定只依据检索片段作答，回答须标注来源，不做诊断、不开药、不承诺疗程与费用；
 - 机构推荐先做“地区 + 诊疗项目 + 机构类型”结构化过滤，再语义排序，返回 3～5 家并标注来源与采集日期。
+
+## 云端部署（Streamlit Community Cloud，免费）
+
+部署后是一个固定网址，电脑关机也能访问，不再依赖内网穿透。
+
+### 已做的适配
+
+- `data/vectors.npy`：1006 条知识块的向量矩阵（3.9 MB，已 L2 归一化），行顺序与 `chunks.jsonl` 一致。
+  程序检测到这个文件就用内存矩阵算余弦相似度，不再需要 Milvus 服务。
+- `app/config.py`：密钥按 `st.secrets` → 环境变量 → `.env` 顺序读取；
+  `config.yaml` 里写死的 `D:/毕业设计/...` 在云端自动回退到项目内同名目录。
+- `requirements.txt` 已精简为云端必需项（去掉 torch、transformers、pymupdf、pymilvus 等）。
+  本地重建索引时改用 `requirements-dev.txt`。
+
+### 部署步骤
+
+1. 在 GitHub 新建一个仓库，把本目录推送上去（`.env`、Milvus 库文件、tools 已被 `.gitignore` 排除）。
+2. 打开 <https://share.streamlit.io>，用 GitHub 账号登录，点 **New app**。
+3. Repository 选刚建的仓库，Branch 填 `main`，**Main file path 填 `app/ui.py`**。
+4. 展开 **Advanced settings → Secrets**，粘贴：
+
+   ```toml
+   DASHSCOPE_API_KEY = "sk-你的百炼密钥"
+   DASHSCOPE_BASE_URL = "https://dashscope.aliyuncs.com/compatible-mode/v1"
+   ```
+
+5. 点 **Deploy**，首次构建约 3～5 分钟。拿到网址后再回到 Secrets 追加一行，二维码就会指向公网地址：
+
+   ```toml
+   PUBLIC_URL = "https://你的应用名.streamlit.app"
+   ```
+
+### 免费版的两个限制
+
+- 应用空闲约 12 分钟会休眠，再次访问需等 20～40 秒唤醒；
+- 容器重启后本地写入的文件会丢失——本系统只读 `data/` 下的静态文件，不受影响。
+
