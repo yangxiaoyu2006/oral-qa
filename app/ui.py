@@ -12,6 +12,7 @@ import re
 import socket
 import sys
 import time
+from datetime import datetime, timedelta, timezone
 from pathlib import Path
 
 import pandas as pd
@@ -256,7 +257,8 @@ if "history" not in st.session_state:
 # 每次打开页面算一次独立运行：会话内只追加、不覆盖；关闭页面即全部清空
 if "run_no" not in st.session_state:
     st.session_state.run_no = 1
-    st.session_state.opened_at = time.strftime("%H:%M")
+    # 云端服务器是 UTC，统一换算成北京时间显示
+    st.session_state.opened_at = datetime.now(timezone(timedelta(hours=8))).strftime("%H:%M")
 
 
 def to_html(text: str) -> str:
